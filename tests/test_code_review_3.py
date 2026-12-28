@@ -1,4 +1,4 @@
-"""Regression tests for the independent audit of b91c1dc (14 Nov 2026): CP-01..CP-03, CP-08, CD-01..CD-05."""
+"""Regression tests for the third code review with Codex (14 Nov 2026, b91c1dc): CP-01..CP-03, CP-08, CD-01..CD-05."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ import pytest
 
 from radar.data.schemas import BriefDraft
 from radar.privacy import redact_pii
-from tests import test_reaudit_fixes as _base
-from tests.test_reaudit_fixes import CapturingModel, _cfg, _draft_answer, _state
+from tests import test_code_review_2 as _base
+from tests.test_code_review_2 import CapturingModel, _cfg, _draft_answer, _state
 
 fake_router = _base.fake_router  # shared fixture: a capturing fake model behind the router
 

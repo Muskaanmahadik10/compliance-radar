@@ -1,4 +1,4 @@
-"""Regression tests for the 14 Nov 2026 re-audit of a92c2bd (finding ids CR-01 ... CR-09 in each section)."""
+"""Regression tests for the second code review with Codex (14 Nov 2026, a92c2bd; finding ids CR-01 ... CR-09 in each section)."""
 
 from __future__ import annotations
 

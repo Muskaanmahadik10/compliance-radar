@@ -1,4 +1,4 @@
-"""Regression tests for the fixes made after the 13 Nov 2026 Codex audit of af9dd6b (finding ids in each docstring)."""
+"""Regression tests for the first code review with Codex (13 Nov 2026, af9dd6b; finding ids in each docstring)."""
 
 import json
 from pathlib import Path
@@ -128,7 +128,7 @@ def test_retrieved_passages_are_redacted_before_the_model_call():
 
 def test_brief_evidence_block_is_redacted_at_the_boundary():
     """Masking now happens on the final outbound messages (radar/privacy.redact_messages, applied in call_structured);
-    tests/test_reaudit_fixes.py checks every model-bound path with a capturing fake provider."""
+    tests/test_code_review_2.py checks every model-bound path with a capturing fake provider."""
     from langchain_core.messages import HumanMessage
 
     from radar.agent.graph import _fmt_evidence
@@ -259,7 +259,7 @@ def test_verifier_checks_product_ids_names_and_policy_citations():
     by_id = {a["id"]: a for a in out["draft"]["affected"]}
     assert "GHOST-PRODUCT" not in by_id
     assert by_id["PSU-1200"]["name"] == "1200 W PSU" and by_id["S0001"]["name"] == "Acme Fluoro"
-    assert "GHOST-POLICY" not in by_id  # re-audit CR-03: an unretrieved policy identity cannot stay as a verified item
+    assert "GHOST-POLICY" not in by_id  # second code review, CR-03: an unretrieved policy identity cannot stay as a verified item
     assert any("GHOST-POLICY" in q for q in out["draft"]["open_questions"])
     assert any("GHOST-PRODUCT" in f for f in out["auto_findings"]) and any("cited a different document" in f for f in out["auto_findings"])
 

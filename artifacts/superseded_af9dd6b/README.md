@@ -2,7 +2,7 @@
 
 These files are the evaluation outputs and the sample erasure certificate from commit `af9dd6b`. They are kept here unchanged, as a record. Do not quote them as current results.
 
-A Codex audit on 13 Nov 2026 found that some of these numbers did not measure what their names said, and that the certificate's signature proved less than it seemed to:
+A code review with Codex on 13 Nov 2026 found that some of these numbers did not measure what their names said, and that the certificate's signature proved less than it seemed to:
 
 | File | What was wrong |
 |---|---|
@@ -13,7 +13,7 @@ A Codex audit on 13 Nov 2026 found that some of these numbers did not measure wh
 
 What these files do still show: in the 11-event real-model run, the supplier counts matched the hand-written truth on 11 of 11 events, the governing policy was cited on 11 of 11, every action carried a citation on 11 of 11, and the critic approved 7 of 11. Those are observations from that run under those definitions.
 
-What changed after the audit (see the main README):
+What changed after the code review (see the main README):
 
 - Briefs now store per-attempt verifier records, so the first-try metric uses attempt 0, and every removed citation is counted.
 - Impact is compared as supplier id sets, using the full id list now stored with each brief.

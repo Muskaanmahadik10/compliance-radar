@@ -6,9 +6,9 @@
 
 Built with **LangGraph · LangChain · Qdrant (hybrid dense + BM25) · cross-encoder reranking · Redis Streams · PostgreSQL · FastAPI (SSE) · MCP · LoRA (PEFT) · Docker Compose · GitHub Actions**. Runs offline on a laptop with no keys (`RADAR_MODE=local`, mock LLM); the same code runs against real services and real models.
 
-> **How this version came about.** An AI coding assistant built the first version. A second AI (Codex) audited commit `af9dd6b` and found 47 grouped issues. Among them: the LLM classifier tier never ran in live ingestion; erased documents came back on re-index; retrieved passages skipped e-mail/phone masking; dates were masked as phone numbers; and a brief metric measured the final draft while being named "first try". I verified each finding against the code, fixed the ones that affect the results or the demo, and added a regression test for every fix. The original results are kept unchanged in [`artifacts/superseded_af9dd6b/`](artifacts/superseded_af9dd6b/README.md) with an explanation.
+> **How this version came about.** An AI coding assistant built the first version. A code review with Codex, on commit `af9dd6b`, then found 47 grouped issues. Among them: the LLM classifier tier never ran in live ingestion; erased documents came back on re-index; retrieved passages skipped e-mail/phone masking; dates were masked as phone numbers; and a brief metric measured the final draft while being named "first try". I verified each finding against the code, fixed the ones that affect the results or the demo, and added a regression test for every fix. The original results are kept unchanged in [`artifacts/superseded_af9dd6b/`](artifacts/superseded_af9dd6b/README.md) with an explanation.
 >
-> A second audit of the repaired commit `a92c2bd` (14 Nov) found nine remaining issues. Fixed since, each with a regression test in `tests/test_reaudit_fixes.py`:
+> A second code review with Codex, on the repaired commit `a92c2bd` (14 Nov), found nine remaining issues. Fixed since, each with a regression test in `tests/test_code_review_2.py`:
 > - The training notebook used `warmup_ratio`, which transformers 5 rejects. It now pins the stack it was run with and was executed end to end on CPU as a smoke test.
 > - E-mail/phone masking missed some outbound paths (classifier prompt, event JSON, citation headings, revision feedback). It is now applied once, on the final messages, wherever a model is called.
 > - An invented policy or contract id could stay in a brief. Such entries are now removed and listed as open questions.
@@ -18,7 +18,7 @@ Built with **LangGraph · LangChain · Qdrant (hybrid dense + BM25) · cross-enc
 > - Chat citations matched only the section number. They now need the exact heading.
 > - Impact totals were capped at one page of results. They are now exact.
 >
-> A third, independent audit of `b91c1dc` reproduced the tests, the retrieval scores and the LoRA adapter's 42/52 on CPU, and found smaller gaps, fixed with tests in `tests/test_independent_audit_fixes.py` (89 tests in total). The critic could still be shown a shortened action while the review was marked complete. A phone number followed by a date swallowed the date and part of a regulation number. Real RSS dates sorted alphabetically. An unresolved classification was silently routed like a confident one; it now goes to a visible "triage" status. MCP results were not masked, and the erasure certificate's wording claimed an inventory of tasks and checkpoints it does not contain.
+> A third code review with Codex, on `b91c1dc`, reproduced the tests, the retrieval scores and the LoRA adapter's 42/52 on CPU, and found smaller gaps, fixed with tests in `tests/test_code_review_3.py` (89 tests in total). The critic could still be shown a shortened action while the review was marked complete. A phone number followed by a date swallowed the date and part of a regulation number. Real RSS dates sorted alphabetically. An unresolved classification was silently routed like a confident one; it now goes to a visible "triage" status. MCP results were not masked, and the erasure certificate's wording claimed an inventory of tasks and checkpoints it does not contain.
 >
 > What is still open is listed under [Limitations](#limitations).
 
@@ -111,7 +111,7 @@ What the two non-approved briefs show:
 
 Both briefs reached the human reviewer flagged, not approved: that is the intended path. They also show that valid citations do not guarantee a correct claim. The PFAS first draft passed "no removals" but still had a wrong count, a corrected name and an uncited entry.
 
-This 3-event run predates the second-audit fixes (ghost policy removal, complete critic input, exact totals, masking at the call boundary). Those change what the critic is shown, so its 1/3 approval is not a measurement of the current code. A rerun needs about a day of free-tier quota and has not been done.
+This 3-event run predates the fixes from the second code review (ghost policy removal, complete critic input, exact totals, masking at the call boundary). Those change what the critic is shown, so its 1/3 approval is not a measurement of the current code. A rerun needs about a day of free-tier quota and has not been done.
 
 The mock-model run (`artifacts/brief_eval_mock.json`, 11 events, rerun on the current code in its own state namespace) passes every check. That shows the pipeline and checks work end to end. It says nothing about model quality, because the mock critic always approves.
 
@@ -183,11 +183,11 @@ radar/
   api.py · mcp_server.py    FastAPI (SSE) · MCP server
 ui/app.py                   Streamlit: events, briefs, chat, documents, metrics
 evaluation/                 retrieval, classifier and brief evaluations
-artifacts/                  current results; superseded_af9dd6b/ keeps the pre-audit results
+artifacts/                  current results; superseded_af9dd6b/ keeps the results from before the first code review
 colab/train_classifier.ipynb   LoRA fine-tuning of the event classifier
 models/event-classifier-lora/  the trained adapter and its label mapping
 docs/                       DESIGN.md (the original plan + what was built), INTERVIEW_NOTES.md
-tests/                      91 tests (tests/test_audit_fixes.py covers the audit fixes)
+tests/                      91 tests (tests/test_code_review_1.py to _3.py cover the code review fixes)
 ```
 
 ## Limitations
