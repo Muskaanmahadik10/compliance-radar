@@ -6,7 +6,7 @@
 
 **One line (as planned):** a real-time compliance and supplier-risk copilot for electronics manufacturers. It watches regulatory and news feeds, works out which of the company's own policies, contracts and suppliers are affected, and drafts an evidence-cited impact brief for the compliance owner to approve, in minutes instead of weeks.
 
-## 0. What was actually built (updated after the 13 Nov 2026 audit)
+## 0. What was actually built (updated after the first code review with Codex, 13 Nov 2026)
 
 | Planned | Built |
 |---|---|
