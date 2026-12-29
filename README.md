@@ -186,7 +186,7 @@ evaluation/                 retrieval, classifier and brief evaluations
 artifacts/                  current results; superseded_af9dd6b/ keeps the results from before the first code review
 colab/train_classifier.ipynb   LoRA fine-tuning of the event classifier
 models/event-classifier-lora/  the trained adapter and its label mapping
-docs/                       DESIGN.md (the original plan + what was built), INTERVIEW_NOTES.md
+docs/                       DESIGN.md (the original plan + what was built)
 tests/                      91 tests (tests/test_code_review_1.py to _3.py cover the code review fixes)
 ```
 

@@ -1,6 +1,6 @@
 # ComplianceRadar: design document
 
-> **This is the plan the project was built from (Nov 2026), kept as written below §0.** Several planned items were
+> **This is the plan the project was built from (Nov 2026), kept as written below §0, apart from small wording edits in §1 and §4 (Dec 2026).** Several planned items were
 > not built or were built differently. §0 lists what exists in the repository today; the README is the source of truth
 > for results. Where this plan and §0 disagree, §0 is correct.
 
@@ -27,13 +27,13 @@ Owner: Muskaan Mahadik · Project 2 of 2 · Nov 2026 · Companion to [Factory Co
 
 ---
 
-## 1. Why this project (what a hiring manager sees)
+## 1. Why this project
 
-| What they look for | Where it shows up |
+| Goal | Where it shows up |
 |---|---|
-| A use case that is obviously worth money | Every Taiwanese electronics manufacturer (LITEON, Pegatron, Wistron, Delta) runs RBA, RoHS/REACH, conflict-minerals, EU CSRD and export-control compliance across thousands of suppliers. Today a team reads PDFs and emails. Missing a change means a blocked shipment or a failed customer audit. |
+| A use case that is worth money | Every Taiwanese electronics manufacturer runs RBA, RoHS/REACH, conflict-minerals, EU CSRD and export-control compliance across thousands of suppliers. Today a team reads PDFs and emails. Missing a change means a blocked shipment or a failed customer audit. |
 | **Real-time**, not a batch notebook | Feeds stream in continuously (Redis Streams), the UI streams tokens (SSE), and the dashboard updates live. |
-| The stack they already use | LangGraph, LangChain, Qdrant, FastAPI, Redis, Postgres, Langfuse, RAGAS, Docker Compose, GitHub Actions, OpenTelemetry, pydantic, MCP. See §4. |
+| A common production stack | LangGraph, LangChain, Qdrant, FastAPI, Redis, Postgres, Langfuse, RAGAS, Docker Compose, GitHub Actions, OpenTelemetry, pydantic, MCP. See §4. |
 | Production thinking | Tracing on every call, evals in CI, cost per brief, retries, idempotent ingestion, role-based approval, audit log. |
 | Depth, not just glue | Hybrid retrieval with a cross-encoder reranker, query decomposition, multi-agent LangGraph with checkpointing and human-in-the-loop interrupts, structured outputs, a fine-tuned classifier (LoRA, Colab), and a **right-to-be-forgotten** module that removes a document and *proves* it no longer influences answers (my thesis topic, applied). |
 
@@ -65,21 +65,21 @@ Owner: Muskaan Mahadik · Project 2 of 2 · Nov 2026 · Companion to [Factory Co
 
 ## 4. Stack and the reason for each choice
 
-| Layer | Choice | Why this one (what to say in the interview) |
+| Layer | Choice | Why this one |
 |---|---|---|
-| Orchestration | **LangGraph** (+ LangChain core) | The most common production agent framework in 2026 job posts; gives explicit state, checkpoints, retries, parallel branches and human-in-the-loop interrupts. |
-| Models | **Claude** (Anthropic API) for drafting/critique, **gpt-oss / Qwen via Groq or Ollama** for cheap steps; one `ModelRouter` as in Factory Copilot | Shows multi-provider routing by cost and capability; local model option for confidential data. |
+| Orchestration | **LangGraph** (+ LangChain core) | A widely used agent framework; gives explicit state, checkpoints, retries, parallel branches and human-in-the-loop interrupts. |
+| Models | **Claude** (Anthropic API) for drafting/critique, **gpt-oss / Qwen via Groq or Ollama** for cheap steps; one `ModelRouter` as in Factory Copilot | Routes between providers by cost and capability; local model option for confidential data. |
 | Embeddings / reranker | **bge-m3** + **bge-reranker-v2-m3** (local, multilingual) | English + Traditional Chinese documents; no data leaves the box; reranking is the single biggest retrieval win and is measurable. |
 | Vector store | **Qdrant** | Hybrid dense+sparse in one engine, payload filtering (jurisdiction, supplier, date), snapshots; widely used; runs in Docker. |
 | Relational | **PostgreSQL** (+ `pgvector` only for comparison) | Supplier master, BOMs, audit log, LangGraph checkpointer. SQL tool for the agent. |
 | Streaming/queue | **Redis Streams** | Real-time ingestion with consumer groups and replay; simpler than Kafka for a portfolio, same concepts. |
 | API | **FastAPI** with SSE streaming, pydantic v2 models | Standard; auto docs; async. |
-| Observability | **Langfuse** (self-hosted) + **OpenTelemetry** | Trace every node, prompt version, cost; managers love the cost-per-brief chart. |
-| Evaluation | **RAGAS**, custom retrieval metrics, **DeepEval**-style assertions in pytest | "LLM evals in CI" is a top interview topic. |
-| Fine-tuning | **LoRA** on a small encoder (e.g. `xlm-roberta-base`) for the classifier, trained on **Colab** with Hugging Face `transformers` + `peft`; weights pushed to the **Hugging Face Hub** | Shows training, not just prompting; cheap at inference. |
+| Observability | **Langfuse** (self-hosted) + **OpenTelemetry** | Trace every node, prompt version and cost, so each brief has a known cost. |
+| Evaluation | **RAGAS**, custom retrieval metrics, **DeepEval**-style assertions in pytest | Catches a drop in retrieval or answer quality in CI, before release. |
+| Fine-tuning | **LoRA** on a small encoder (e.g. `xlm-roberta-base`) for the classifier, trained on **Colab** with Hugging Face `transformers` + `peft`; weights pushed to the **Hugging Face Hub** | A small trained model is cheap at inference. |
 | Agent interop | **MCP** server exposing the tools | Same pattern as project 1; Claude Desktop can drive it. |
-| Packaging | **Docker Compose**, **GitHub Actions**, `ruff`, `mypy`, `pre-commit`, `uv` | Hygiene recruiters' ATS keywords match. |
-| UI | **Streamlit** (v1) → Next.js (v2) | Fast first; upgrade shows full-stack. |
+| Packaging | **Docker Compose**, **GitHub Actions**, `ruff`, `mypy`, `pre-commit`, `uv` | One command to start; lint, type checks and tests on every push. |
+| UI | **Streamlit** (v1) → Next.js (v2) | Fast to build first. |
 
 ## 5. Architecture
 
